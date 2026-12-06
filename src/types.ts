@@ -15,9 +15,6 @@ export interface TypedEnv {
 	// GITHUB_TOKEN is token to interact with github,
 	// it's not necessary if you don't use any github feature.
 	GITHUB_TOKEN: string;
-	// FMP_API_KEY is the token to interact with https://site.financialmodelingprep.com/
-	// to access finance data.
-	FMP_API_KEY: string;
 	// OpenAI API key for GPT commands
 	OPEN_AI_API_KEY: string;
 	// Poe.com key for GPT commands

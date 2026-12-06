@@ -14,7 +14,7 @@ import { StockCommand } from '../commands/stock';
 import { ForexCommand } from '../commands/forex';
 import { StartCommand } from '../commands/start';
 import { GithubClient } from './github';
-import { FmpClient } from './fmp';
+import { QuoteClient } from './quote';
 import { verification_code } from './verification';
 import PostalMime from 'postal-mime';
 import { ImageCommand } from '../commands/image';
@@ -34,7 +34,7 @@ export class Commander extends Common {
 	];
 	private telegramClient: TelegramClient | null = null;
 	private githubClient: GithubClient | null = null;
-	private fmpClient: FmpClient | null = null;
+	private quoteClient = new QuoteClient();
 	public registry: Registry;
 	constructor(env: TypedEnv, registry: Registry) {
 		super(env);
@@ -72,14 +72,6 @@ export class Commander extends Common {
 			);
 		}
 
-		if (this.config().fmpAPIKey) {
-			this.fmpClient = new FmpClient(this.config().fmpAPIKey);
-		} else {
-			console.warn(
-				'FMP API key is not set, skipping FMP client initialization.'
-			);
-		}
-
 		// TOOD(yuchen): this part of logic relies on the create to be done,
 		// this is not a good pattern, find an approach in typescript to tackle this.
 		this.commands.forEach((CommandClass) => {
@@ -88,13 +80,8 @@ export class Commander extends Common {
 		});
 	}
 
-	fmp_client(): FmpClient {
-		if (!this.fmpClient) {
-			throw new Error(
-				'fmp client is not initialized, please call Commander.create beforehand.'
-			);
-		}
-		return this.fmpClient;
+	quote_client(): QuoteClient {
+		return this.quoteClient;
 	}
 
 	github_client(): GithubClient {

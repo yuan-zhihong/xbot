@@ -1,6 +1,6 @@
 import { Command, CommandRequest } from '../types';
 import { Config } from '../utils/config';
-import { FmpQuote, formatFmpDataForTelegram } from '../utils/fmp';
+import { formatQuotesForTelegram, QuoteKind } from '../utils/quote';
 import { Commander } from '../utils/commader';
 import { Registerable } from '../utils/registry';
 import { MARKDOWN_V2 } from '../utils/telegram';
@@ -16,7 +16,7 @@ export class BasicCmd implements Command, Registerable {
 	requiresInput = true;
 	constructor(
 		private cmd: Commander,
-		private cmdName: string,
+		private cmdName: QuoteKind,
 		private desc: string,
 		private kvKey: string,
 		private symbolExample: string,
@@ -46,36 +46,23 @@ export class BasicCmd implements Command, Registerable {
 		}
 
 		try {
-			const fetchedQuotes: FmpQuote[] = [];
-			const failedSymbols: string[] = [];
-			for (const symbol of symbolsToFetch) {
-				try {
-					const quote = await this.cmd.fmp_client().getQuote(symbol);
-					if (quote) {
-						fetchedQuotes.push(quote);
-					} else {
-						failedSymbols.push(symbol);
-					}
-				} catch (innerError: unknown) {
-					console.error(`Failed to fetch data for ${symbol}:`, innerError);
-					failedSymbols.push(symbol);
-				}
-			}
+			const { quotes, failed } = await this.cmd
+				.quote_client()
+				.getQuotes(symbolsToFetch, this.cmdName);
 
-			if (fetchedQuotes.length > 0) {
-				// Format the collected data for Telegram
-				const info = formatFmpDataForTelegram(
+			if (quotes.length > 0) {
+				const info = formatQuotesForTelegram(
 					`Daily ${this.cmdName} Update`,
-					fetchedQuotes
+					quotes
 				);
 				await this.cmd.telegram_client().sendMessage(info, MARKDOWN_V2);
 			}
 
-			if (failedSymbols.length > 0) {
+			if (failed.length > 0) {
 				await this.cmd
 					.telegram_client()
 					.sendMessage(
-						'No information could be retrieved for the provided symbols.'
+						`No ${this.cmdName} information could be retrieved for: ${failed.join(', ')}`
 					);
 			}
 			return new Response('OK', { status: 200 }); // Always return 200 OK to Telegram
