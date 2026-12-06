@@ -16,14 +16,20 @@
 			// KV Binding is used to store some configuration keys,
 			// it's used as a place to maintian states for the severless xbot.
 			"binding": "KV_BINDING",
-			"id": "660ba3cb4cf241ce87a3f306f701e604",
+			"id": "2d7a3c7203704260bca4ba4d9241c965", // hong's namespace
 		},
 	],
-	"r2_buckets": [
-		{
-			"binding": "WEBSITE_BUCKET",
-			// the bucket is used to store images that I want to upload.
-			"bucket_name": "website",
-		},
-	],
+	// R2 is not enabled on this account yet, so /image is unavailable.
+	// Enable R2 in the Cloudflare dashboard and uncomment this block to use it.
+	// "r2_buckets": [
+	// 	{
+	// 		"binding": "WEBSITE_BUCKET",
+	// 		// the bucket is used to store images that I want to upload.
+	// 		"bucket_name": "website",
+	// 	},
+	// ],
+	"triggers": {
+		// 01:00 UTC = 09:00 Beijing time, sends the daily stock/forex report.
+		"crons": ["0 1 * * *"],
+	},
 }
